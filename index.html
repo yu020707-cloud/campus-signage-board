@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>부서 전자게시판</title>
+<style>
+:root{--ink:#18212d;--muted:#718096;--line:#e5eaf0;--blue:#2857a5;--blue2:#eaf1fc;--paper:#fff;--bg:#f3f5f8;--accent:#ef8b48}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family: Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.04em}
+.brand-mark{width:30px;height:30px;border-radius:9px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:14px}
+.brand small{display:block;color:#8993a2;font-size:10px;font-weight:600;letter-spacing:.08em;margin-top:2px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;color:#344256;border-radius:9px;padding:9px 13px;font-size:13px;font-weight:700}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.soft{background:var(--blue2);border-color:#dce7f8;color:var(--blue)}
+.btn.danger{color:#bf4646;background:#fff8f7;border-color:#f2d8d4}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.workspace{max-width:1220px;margin:0 auto;padding:30px 28px 46px}
+.page-heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;gap:20px}
+.page-heading h1{font-size:23px;letter-spacing:-.05em;margin:0 0 7px}
+.page-heading p{font-size:13px;color:var(--muted);margin:0;line-height:1.6}
+.status{font-size:11px;color:#748197;background:#fff;border:1px solid var(--line);padding:7px 10px;border-radius:30px;white-space:nowrap}
+.editor-layout{display:grid;grid-template-columns:minmax(285px,350px) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 5px 22px rgba(28,44,70,.035)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.panel-head h2{font-size:15px;margin:0;letter-spacing:-.03em}
+.panel-head span{font-size:11px;color:#8a95a4}
+.section{padding:16px 0;border-top:1px solid #edf0f4}
+.section:first-of-type{border-top:0;padding-top:0}
+.section-title{font-weight:800;font-size:12px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center}
+.helper{font-size:11px;line-height:1.55;color:#8b95a3;margin-bottom:11px}
+.field{display:flex;gap:8px;align-items:center}
+.field input[type=text],.field input[type=number]{min-width:0;width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8px;font-size:12px;outline:none;color:var(--ink)}
+.field input:focus{border-color:#8aa7d9;box-shadow:0 0 0 3px #edf3fc}
+.slide-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.slide-row{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;padding:7px;background:#fff}
+.thumb{width:42px;height:54px;border-radius:5px;background:linear-gradient(145deg,#173966,#5984b8);color:#fff;display:grid;place-items:center;overflow:hidden;flex:none;font-size:8px;font-weight:800;text-align:center}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.slide-name{min-width:0;flex:1;font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-actions{display:flex;gap:3px}
+.mini{width:25px;height:25px;border:1px solid var(--line);background:#fff;border-radius:6px;color:#657287;font-size:11px;padding:0}
+.mini.remove{color:#bd5757}
+.upload-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px dashed #b9c8dd;background:#f8faff;color:var(--blue);border-radius:9px;padding:10px 12px;font-size:11px;font-weight:800;cursor:pointer;width:100%}
+.upload-btn input{display:none}
+.fixed-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.fixed-card{border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+.fixed-preview{width:100%;aspect-ratio:4/5;border-radius:6px;background:#f0f3f7;overflow:hidden;display:grid;place-items:center;color:#8490a0;font-size:10px;text-align:center}
+.fixed-preview img{width:100%;height:100%;object-fit:contain;background:#fff}
+.fixed-card label{display:block;margin-top:8px;font-size:10px;font-weight:800;color:#586477}
+.fixed-card .upload-btn{margin-top:7px;padding:8px 5px;font-size:10px}
+.interval-row{display:flex;align-items:center;gap:10px}
+.interval-row input{width:74px;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:12px}
+.interval-row span{font-size:11px;color:#718096}
+.weather-auto{padding:10px 12px;border-radius:9px;background:#f2f6fc;color:#31558b;font-size:12px;font-weight:700;line-height:1.5}.preview-panel{position:sticky;top:88px}
+.preview-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.preview-top strong{font-size:13px}
+.preview-top span{font-size:11px;color:#8994a3}
+.preview-stage{min-height:600px;background:#e9edf3;border-radius:13px;padding:22px;display:flex;justify-content:center;align-items:center;overflow:hidden}
+.screen-shell{width:min(100%,390px);padding:9px;background:#101820;border-radius:14px;box-shadow:0 18px 40px rgba(20,34,54,.18)}
+.screen{width:100%;aspect-ratio: .505; background:#fff;overflow:hidden;display:grid;grid-template-rows:minmax(0,1.43fr) minmax(0,.64fr) 28px;gap:5px;padding:5px}
+.top-poster{min-height:0;position:relative;background:#fff;overflow:hidden}
+.poster-motion{position:absolute;inset:0;overflow:hidden;animation:posterReveal 1.25s cubic-bezier(.2,.72,.25,1) both;will-change:transform,opacity,filter}
+.poster-image{width:100%;height:100%;object-fit:contain;display:block;background:#fff;transform-origin:center;animation:posterKenBurns 12s ease-in-out 1.1s infinite alternate;will-change:transform}
+@keyframes posterReveal{0%{opacity:0;transform:translate3d(0,22px,0) scale(1.035);filter:blur(5px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+@keyframes posterKenBurns{0%{transform:scale(1) translateX(0)}100%{transform:scale(1.045) translateX(-.35%)}}
+.demo-poster{animation:posterKenBurns 12s ease-in-out 1.1s infinite alternate;transform-origin:center}
+@media(prefers-reduced-motion:reduce){.poster-motion,.poster-image,.demo-poster{animation:none!important;filter:none!important}}
+.demo-poster{height:100%;width:100%;position:relative;overflow:hidden;padding:8% 7%;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,#f5f8fc 0%,#fff 48%,#eaf0f8 100%);color:#1d3152}
+.demo-poster:before{content:"";position:absolute;width:68%;height:68%;right:-18%;top:12%;border:1px solid rgba(47,91,151,.18);border-radius:50%;box-shadow:0 0 0 20px rgba(47,91,151,.035),0 0 0 42px rgba(47,91,151,.025)}
+.demo-kicker{font-size:clamp(7px,1.35vw,10px);font-weight:800;letter-spacing:.18em;color:#4c6d9a;position:relative}
+.demo-title{font-size:clamp(20px,5vw,39px);line-height:1.08;letter-spacing:-.07em;font-weight:900;position:relative;max-width:90%}
+.demo-copy{font-size:clamp(8px,1.55vw,12px);line-height:1.65;color:#667894;position:relative;max-width:85%}
+.demo-footer{display:flex;justify-content:space-between;align-items:flex-end;position:relative;border-top:1px solid rgba(42,76,121,.2);padding-top:8px;font-size:clamp(7px,1.3vw,10px);font-weight:700;color:#476184}
+.poster-dots{position:absolute;right:8px;top:8px;display:flex;gap:3px;z-index:2}
+.poster-dots i{width:5px;height:5px;border-radius:50%;background:#b8c3d1}.poster-dots i.active{background:#2857a5}
+.bottom-posters{min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.bottom-poster{min-width:0;min-height:0;position:relative;overflow:hidden;background:#fff}
+.bottom-poster img{width:100%;height:100%;object-fit:contain;display:block}
+.demo-mini{height:100%;padding:9% 8%;display:flex;flex-direction:column;justify-content:space-between;background:#f4f6f8;color:#20344d;position:relative;overflow:hidden}
+.demo-mini.orange{background:#fff3e9;color:#733a21}
+.demo-mini:after{content:"";position:absolute;right:-22%;bottom:4%;width:72%;aspect-ratio:1;border-radius:50%;background:rgba(51,100,157,.11)}
+.demo-mini.orange:after{background:rgba(232,112,54,.13)}
+.mini-kicker{font-size:clamp(6px,1.15vw,9px);font-weight:800;letter-spacing:.1em;position:relative}
+.mini-title{font-size:clamp(12px,2.8vw,22px);line-height:1.12;letter-spacing:-.06em;font-weight:900;position:relative;z-index:1;white-space:pre-line}
+.mini-sub{font-size:clamp(6px,1.1vw,9px);line-height:1.5;position:relative;z-index:1;opacity:.72}
+.mini-index{font-size:clamp(6px,1vw,8px);font-weight:800;position:relative;z-index:1}
+.screen-footer{display:flex;align-items:center;justify-content:space-between;padding:0 5px;background:#fff;color:#6d7785;font-size:clamp(7px,1.3vw,10px);white-space:nowrap;overflow:hidden;gap:5px}
+.footer-left{font-weight:700;color:#34445a}.footer-weather{overflow:hidden;text-overflow:ellipsis}
+.display-mode{display:none;min-height:calc(100vh - 64px);align-items:center;justify-content:center;padding:20px;background:#101820}
+.display-mode .screen-shell{width:min(calc((100vh - 110px)*.505),min(92vw,620px));padding:12px;border-radius:16px}
+.display-mode .screen{padding:7px;gap:7px;grid-template-rows:minmax(0,1.43fr) minmax(0,.64fr) 36px}
+.display-mode .screen-footer{font-size:clamp(10px,1.2vw,13px);padding:0 9px}
+.display-mode .demo-kicker{font-size:clamp(10px,1.25vw,14px)}
+.display-mode .demo-title{font-size:clamp(30px,4.2vw,55px)}
+.display-mode .demo-copy{font-size:clamp(11px,1.35vw,16px)}
+.display-mode .demo-footer{font-size:clamp(9px,1.1vw,13px)}
+.display-mode .mini-kicker{font-size:clamp(9px,1.1vw,13px)}
+.display-mode .mini-title{font-size:clamp(18px,2.7vw,32px)}
+.display-mode .mini-sub{font-size:clamp(9px,1.15vw,13px)}
+.display-mode .mini-index{font-size:clamp(8px,1vw,11px)}
+body.show-display .workspace{display:none}
+body.show-display .display-mode{display:flex}
+body.show-display .topbar{background:#111b26;border-color:#263647;color:#fff}
+body.show-display .brand small{color:#a0adbb}
+body.show-display .brand-mark{background:#fff;color:#1d3557}
+body.show-display .topbar .btn{background:#1c2a39;border-color:#334455;color:#fff}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#192635;color:#fff;padding:11px 16px;border-radius:9px;font-size:12px;box-shadow:0 8px 24px #17263833;transition:.25s;z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.empty-note{font-size:10px;color:#9aa3af;text-align:center;padding:10px 3px}
+@media(max-width:800px){.workspace{padding:20px 14px 32px}.editor-layout{grid-template-columns:1fr}.preview-panel{position:static}.preview-stage{min-height:0;padding:16px}.screen-shell{width:min(78%,350px)}.page-heading{align-items:flex-start;flex-direction:column;gap:10px}.topbar{padding:0 14px}.topbar .btn{padding:8px 10px}}
+@media(max-width:420px){.topbar{height:58px}.brand{font-size:13px}.top-actions .btn{font-size:11px}.screen-shell{width:92%}.preview-stage{padding:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">D</div><div>부서 전자게시판<small>DIGITAL SIGNAGE MANAGER</small></div></div>
+    <div class="top-actions">
+      <button class="btn" id="editorBtn">편집 화면</button>
+      <button class="btn primary" id="displayBtn">전시 화면 보기 ↗</button>
+    </div>
+  </header>
+  <main class="workspace">
+    <div class="page-heading">
+      <div><h1>게시판 구성 관리</h1><p>상단 순환 포스터와 하단 고정 포스터를 관리합니다. 저장하면 전시 화면에 즉시 반영됩니다.</p></div>
+      <div class="status" id="saveStatus">● 현재 브라우저에 저장</div>
+    </div>
+    <div class="editor-layout">
+      <section class="panel">
+        <div class="panel-head"><h2>게시물 편집</h2><span>EDIT CONTENT</span></div>
+        <div class="section">
+          <div class="section-title"><span>01. 상단 순환 포스터</span><span id="slideCount">0개</span></div>
+          <div class="helper">A4 세로형 포스터를 여러 장 등록할 수 있습니다. 등록한 순서대로 자동 전환됩니다.</div>
+          <label class="upload-btn">＋ 포스터 이미지 추가 (여러 장 선택 가능)<input id="topUpload" type="file" accept="image/*" multiple></label>
+          <div class="slide-list" id="slideList"></div>
+          <div class="interval-row" style="margin-top:12px"><strong style="font-size:11px">전환 간격</strong><input id="intervalInput" type="number" min="3" max="120" value="8"><span>초마다 자동 전환</span></div>
+        </div>
+        <div class="section">
+          <div class="section-title"><span>02. 하단 고정 포스터</span><span>1080 × 1350</span></div>
+          <div class="helper">아래 두 영역은 순환하지 않고 항상 같은 위치에 고정됩니다. 각 영역에 이미지 1장을 등록하세요.</div>
+          <div class="fixed-grid">
+            <div class="fixed-card"><div class="fixed-preview" id="bottomPreview0">고정 포스터 01</div><label>왼쪽 포스터</label><label class="upload-btn">이미지 선택<input type="file" accept="image/*" data-bottom="0"></label></div>
+            <div class="fixed-card"><div class="fixed-preview" id="bottomPreview1">고정 포스터 02</div><label>오른쪽 포스터</label><label class="upload-btn">이미지 선택<input type="file" accept="image/*" data-bottom="1"></label></div>
+          </div>
+        </div>
+        <div class="section">
+          <div class="section-title"><span>03. 하단 정보 표시</span><span>DATE · TIME · WEATHER</span></div>
+          <div class="helper">부산광역시 사하구 하단동의 현재 날씨를 자동으로 가져옵니다. 약 10분마다 갱신됩니다.</div>
+          <div class="weather-auto" id="weatherStatus">날씨 정보를 불러오는 중…</div>
+        </div>
+        <div style="display:flex;gap:8px;padding-top:15px;border-top:1px solid #edf0f4">
+          <button class="btn primary" id="saveBtn" style="flex:1">변경사항 저장</button>
+          <button class="btn" id="resetBtn">초기 예시로</button>
+        </div>
+        <p class="helper" style="margin:10px 0 0">※ 게시물은 이 브라우저에 저장됩니다. 다른 PC에서도 사용하려면 해당 PC에서 이미지를 다시 등록해야 합니다.</p>
+      </section>
+      <section class="panel preview-panel">
+        <div class="preview-top"><strong>전시 화면 미리보기</strong><span>PORTRAIT DISPLAY · A4 + 4:5 × 2</span></div>
+        <div class="preview-stage"><div class="screen-shell" id="previewShell"></div></div>
+      </section>
+    </div>
+  </main>
+  <section class="display-mode" id="displayMode"><div class="screen-shell" id="displayShell"></div></section>
+</div>
+<div class="toast" id="toast">저장되었습니다.</div>
+<script>
+const DEFAULT_STATE={topSlides:[{src:null,label:'상단 예시 포스터 01',demo:0},{src:null,label:'상단 예시 포스터 02',demo:1}],bottomPosts:[null,null],interval:8,weather:'날씨 정보 입력'};
+let state=structuredClone(DEFAULT_STATE),liveState=structuredClone(DEFAULT_STATE),activeSlide=0,liveActiveSlide=0,slideTimer=null,weatherText='하단동 날씨 확인 중…';
+const $=id=>document.getElementById(id);
+function clone(v){return JSON.parse(JSON.stringify(v))}
+function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject();return}const req=indexedDB.open('DepartmentSignageDB',1);req.onupgradeneeded=()=>req.result.createObjectStore('settings');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function readSaved(){try{const db=await openDB();return await new Promise((resolve,reject)=>{const r=db.transaction('settings','readonly').objectStore('settings').get('board');r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)})}catch(e){try{return JSON.parse(localStorage.getItem('departmentSignage')||'null')}catch(_){return null}}}
+async function persist(){const payload=clone(state);try{const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction('settings','readwrite');tx.objectStore('settings').put(payload,'board');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}catch(e){try{localStorage.setItem('departmentSignage',JSON.stringify(payload))}catch(err){throw new Error('저장 공간이 부족합니다. 이미지 수를 줄이거나 파일 용량을 낮춰주세요.')}}}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)}
+function markUnsaved(){$('saveStatus').textContent='● 저장 전 변경사항'}
+function compressImage(file){return new Promise((resolve,reject)=>{if(!file.type.startsWith('image/')){reject(new Error('이미지 파일을 선택해주세요.'));return}const reader=new FileReader();reader.onerror=()=>reject(new Error('파일을 읽지 못했습니다.'));reader.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error('이미지를 열 수 없습니다.'));img.onload=()=>{const maxW=1200,maxH=1700,scale=Math.min(1,maxW/img.width,maxH/img.height),w=Math.round(img.width*scale),h=Math.round(img.height*scale),canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);resolve(canvas.toDataURL('image/jpeg',.82))};img.src=reader.result};reader.readAsDataURL(file)})}
+function demoPoster(index){const items=[['CAREER & CAMPUS','취업의 다음 장면을\n준비하는 시간','학생의 가능성을 발견하고 연결하는 진로·취업 프로그램을 만나보세요.','DONG-A UNIVERSITY'],['PROGRAM GUIDE','새로운 기회가\n여기에서 시작됩니다','모집 일정과 참여 방법을 확인하고 나에게 맞는 프로그램에 참여해 보세요.','CAREER DEVELOPMENT']];const a=items[index%items.length];return `<div class="demo-poster"><div class="demo-kicker">${a[0]}</div><div><div class="demo-title">${a[1].replace('\n','<br>')}</div><div class="demo-copy" style="margin-top:7%">${a[2]}</div></div><div class="demo-footer"><span>${a[3]}</span><span>NOTICE　↗</span></div></div>`}
+function demoMini(index){return `<div class="demo-mini ${index===1?'orange':''}"><div class="mini-kicker">${index===0?'PROGRAM 01':'PROGRAM 02'}</div><div><div class="mini-title">${index===0?'진로·취업\n프로그램 안내':'모집 및\n참여 안내' .replace('\n','<br>')}</div><div class="mini-sub">${index===0?'다양한 경험과 성장의 기회':'일정과 신청 방법을 확인하세요'}</div></div><div class="mini-index">DONG-A UNIVERSITY　/　0${index+1}</div></div>`}
+function boardMarkup(source,slideNo){const top=source.topSlides[slideNo]||source.topSlides[0];const topContent=top&&top.src?`<img class="poster-image" src="${top.src}" alt="상단 포스터">`:demoPoster(top?.demo??0);const dots=source.topSlides.length>1?`<div class="poster-dots">${source.topSlides.map((_,i)=>`<i class="${i===slideNo?'active':''}'></i>`).join('')}</div>`:'';const bottoms=source.bottomPosts.map((p,i)=>p?`<img src="${p.src}" alt="하단 고정 포스터 ${i+1}">`:demoMini(i)).map((v)=>`<div class="bottom-poster">${v}</div>`).join('');return `<div class="screen"><div class="top-poster"><div class="poster-motion">${topContent}</div>${dots}</div><div class="bottom-posters">${bottoms}</div><div class="screen-footer"><span class="footer-left" id="boardDate">--.--.--</span><span id="boardTime">--:--</span><span class="footer-weather">${escapeHTML(weatherText)}</span></div></div>`}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function drawBoards(){$('previewShell').innerHTML=boardMarkup(state,activeSlide);$('displayShell').innerHTML=boardMarkup(liveState,liveActiveSlide);updateClock()}
+function updateClock(){const now=new Date(),date=new Intl.DateTimeFormat('ko-KR',{month:'2-digit',day:'2-digit',weekday:'short'}).format(now),time=new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}).format(now);document.querySelectorAll('#boardDate').forEach(e=>e.textContent=date);document.querySelectorAll('#boardTime').forEach(e=>e.textContent=time)}
+function renderEditor(){ $('slideCount').textContent=state.topSlides.length+'개';$('intervalInput').value=state.interval;const list=$('slideList');list.innerHTML='';if(!state.topSlides.length)list.innerHTML='<div class="empty-note">등록된 포스터가 없습니다. 이미지를 추가해주세요.</div>';state.topSlides.forEach((s,i)=>{const row=document.createElement('div');row.className='slide-row';row.innerHTML=`<div class="thumb">${s.src?`<img src="${s.src}">`:'A4'}</div><div class="slide-name" title="${escapeHTML(s.label)}">${escapeHTML(s.label||`포스터 ${i+1}`)}</div><div class="row-actions"><button class="mini" data-up="${i}" title="위로">↑</button><button class="mini" data-down="${i}" title="아래로">↓</button><button class="mini remove" data-remove="${i}" title="삭제">×</button></div>`;list.appendChild(row)});list.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>moveSlide(+b.dataset.up,-1));list.querySelectorAll('[data-down]').forEach(b=>b.onclick=()=>moveSlide(+b.dataset.down,1));list.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>removeSlide(+b.dataset.remove));state.bottomPosts.forEach((p,i)=>{$('bottomPreview'+i).innerHTML=p?`<img src="${p.src}" alt="고정 포스터 ${i+1}">`:`고정 포스터 0${i+1}`})}
+async function moveSlide(index,delta){const next=index+delta;if(next<0||next>=state.topSlides.length)return;[state.topSlides[index],state.topSlides[next]]=[state.topSlides[next],state.topSlides[index]];activeSlide=next;renderEditor();drawBoards();markUnsaved()}
+async function removeSlide(index){state.topSlides.splice(index,1);activeSlide=Math.max(0,Math.min(activeSlide,state.topSlides.length-1));renderEditor();drawBoards();markUnsaved()}
+async function saveQuietly(){try{await persist();$('saveStatus').textContent='● 변경사항 저장됨'}catch(e){$('saveStatus').textContent='● 저장 오류';toast(e.message)}}
+function restartTimer(){clearInterval(slideTimer);if(liveState.topSlides.length>1){slideTimer=setInterval(()=>{liveActiveSlide=(liveActiveSlide+1)%liveState.topSlides.length;$('displayShell').innerHTML=boardMarkup(liveState,liveActiveSlide);updateClock()},Math.max(3,Math.min(120,+liveState.interval||8))*1000)}}
+$('topUpload').addEventListener('change',async e=>{const files=[...e.target.files];for(const file of files){try{const src=await compressImage(file);state.topSlides.push({src,label:file.name.replace(/\.[^.]+$/,'')||'상단 포스터',demo:0})}catch(err){toast(err.message)}}activeSlide=Math.max(0,state.topSlides.length-1);renderEditor();drawBoards();markUnsaved();e.target.value='';toast('이미지를 추가했습니다. 저장 버튼을 눌러 확정하세요.')});
+document.querySelectorAll('[data-bottom]').forEach(input=>input.addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const src=await compressImage(file);state.bottomPosts[+e.target.dataset.bottom]={src,label:file.name};renderEditor();drawBoards();markUnsaved();toast('하단 포스터를 변경했습니다. 저장 버튼을 눌러 확정하세요.')}catch(err){toast(err.message)}e.target.value=''}));
+$('intervalInput').addEventListener('change',()=>{state.interval=Math.max(3,Math.min(120,+$('intervalInput').value||8));markUnsaved()});
+$('saveBtn').onclick=async()=>{state.interval=Math.max(3,Math.min(120,+$('intervalInput').value||8));try{await persist();liveState=clone(state);liveActiveSlide=0;activeSlide=0;$('saveStatus').textContent='● 방금 저장됨';renderEditor();drawBoards();restartTimer();toast('저장되었습니다. 전시 화면에 바로 반영됩니다.')}catch(e){toast(e.message)}};
+$('resetBtn').onclick=async()=>{if(!confirm('현재 등록된 포스터를 지우고 초기 예시로 되돌릴까요?'))return;state=clone(DEFAULT_STATE);activeSlide=0;liveState=clone(state);liveActiveSlide=0;renderEditor();drawBoards();restartTimer();await saveQuietly();toast('초기 예시로 되돌렸습니다.')};
+$('displayBtn').onclick=()=>{document.body.classList.add('show-display');restartTimer()};$('editorBtn').onclick=()=>{document.body.classList.remove('show-display');renderEditor()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('show-display')});
+const WEATHER_CODES={0:'맑음',1:'대체로 맑음',2:'구름 조금',3:'흐림',45:'안개',48:'짙은 안개',51:'이슬비',53:'이슬비',55:'강한 이슬비',56:'어는 이슬비',57:'어는 이슬비',61:'약한 비',63:'비',65:'강한 비',66:'어는 비',67:'어는 비',71:'약한 눈',73:'눈',75:'강한 눈',77:'싸락눈',80:'소나기',81:'소나기',82:'강한 소나기',85:'눈 소나기',86:'강한 눈 소나기',95:'뇌우',96:'우박 동반 뇌우',99:'강한 뇌우'};
+async function refreshWeather(){const status=$('weatherStatus');try{const url='https://api.open-meteo.com/v1/forecast?latitude=35.104&longitude=128.966&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FSeoul';const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('weather request failed');const data=await response.json(),c=data.current;if(!c)throw new Error('no current weather');const condition=WEATHER_CODES[c.weather_code]||'날씨 정보';weatherText=`하단동 · ${condition} ${Math.round(c.temperature_2m)}°C`;const detail=`현재 ${condition} · ${Math.round(c.temperature_2m)}°C · 체감 ${Math.round(c.apparent_temperature)}°C`;if(status)status.textContent=weatherText+'  (자동 갱신 중)';drawBoards();return detail}catch(e){weatherText='하단동 · 날씨 연결 대기';if(status)status.textContent='날씨 정보를 가져오지 못했습니다. 인터넷 연결을 확인해주세요.';drawBoards();return null}}
+(async function init(){const saved=await readSaved();if(saved){state={...clone(DEFAULT_STATE),...saved};if(!Array.isArray(state.topSlides))state.topSlides=[];if(!Array.isArray(state.bottomPosts))state.bottomPosts=[null,null]}liveState=clone(state);renderEditor();drawBoards();restartTimer();refreshWeather();setInterval(updateClock,1000);setInterval(refreshWeather,10*60*1000)})();
+</script>
+</body>
+</html>
